@@ -4,7 +4,7 @@ This folder contains a working example of the AI Innovation Radar running agains
 
 ## What you're looking at
 
-The example is drawn from [@MrPickl3s](https://github.com/MrPickl3s)'s live workspace — a portfolio of 6 projects including a deployed web app (Scene Genie), an IoT firmware project (Remote Base), and several AI-adjacent concepts in various research phases.
+The example follows a fictional builder named Jordan — a solo developer running a portfolio of four projects: a deployed AI web app (PromptCast), an ESP32 IoT hardware project (GardenNode), an early-stage API concept (RouteIQ), and the Radar itself. The projects are invented but the intelligence patterns are real — this is exactly how the system runs in practice.
 
 ## What to look at first
 
