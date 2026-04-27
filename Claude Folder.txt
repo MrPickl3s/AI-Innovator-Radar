@@ -1,0 +1,310 @@
+
+
+
+Anatomy of the .claude/ folder
+A complete guide to CLAUDE.md, custom commands, skills, agents, and permissions, and how to set them up properly.
+Most Claude Code users treat the .claude folder like a black box. They know it exists. They've seen it appear in their project root. But they've never opened it, let alone understood what every file inside it does.
+That's a missed opportunity.
+The .claude folder is the control center for how Claude behaves in your project. It holds your instructions, your custom commands, your permission rules, and even Claude's memory across sessions. Once you understand what lives where and why, you can configure Claude Code to behave exactly the way your team needs it to.
+This guide walks through the entire anatomy of the folder, from the files you'll use daily to the ones you'll set once and forget.
+Two folders, not one
+Before diving in, one thing worth knowing upfront: there are actually two .claude directories, not one.
+The first lives in your project root:
+plaintext
+your-project/
+└── .claude/
+    ├── CLAUDE.md
+    ├── settings.json
+    ├── rules/
+    ├── commands/
+    ├── skills/
+    └── agents/
+These are project-specific. They're checked into git, shared with your team, and control Claude's behavior for that specific project. CLAUDE.md in the root applies to every Claude session you open in that folder.
+The other lives in your home directory:
+plaintext
+~/.claude/
+├── CLAUDE.md
+├── settings.json
+├── commands/
+├── skills/
+├── agents/
+└── projects/
+These are personal. They're not shared. They contain your global preferences, personal commands you want everywhere, and session history.
+When you start a session, Claude reads and combines both. Your project's .claude/ folder and your personal ~/.claude/ folder. So you can have team instructions that apply to everyone, plus personal overrides that don't go in the repo.
+Your personal commands, the same permission policies.
+The global ~/.claude/ folder holds your personal preferences and machine-local state like session history and auto-memory.
+CLAUDE.md: Claude's instruction manual
+This is the most important file in the entire system. When you start a Claude Code session, the first thing it reads is CLAUDE.md. It loads it straight into the system prompt and keeps it in mind for the entire conversation.
+Simply put: whatever you write in CLAUDE.md, Claude will follow.
+If you tell Claude to always write tests before implementation, it will. If you say "never use console.log for error handling, always use the custom logger module," it will respect that every time.
+A CLAUDE.md at your project root is the most common setup. But you can also have one in ~/.claude/CLAUDE.md for global preferences that apply across all projects, and even one inside subdirectories for folder-specific rules. Claude reads all of them and combines them.
+What actually belongs in CLAUDE.md
+The goal is to answer the three questions Claude needs answered to be useful:
+1. What is this project?
+2. How does it work?
+3. What rules do I follow here?
+Write:
+•	What stack you're using ("Express API, Node 20, PostgreSQL")
+•	Critical project conventions and patterns
+•	Non-obvious gotchas ("TypeScript strict mode is on, unused variables are errors")
+•	Import conventions, naming patterns, error handling styles
+•	File and folder structure for the main modules
+Don't write:
+•	Anything that belongs in a linter or formatter config
+•	Full documentation you can already link to
+•	Long paragraphs explaining theory
+•	Keep CLAUDE.md under 200 lines. Files longer than that start eating too much context, and Claude's instruction adherence actually drops.
+Here's a minimal but effective example:
+plaintext
+# Project: Acme API
+
+## Commands
+npm run dev          # Start dev server
+npm run test         # Run tests (Jest)
+npm run lint         # ESLint + Prettier check
+npm run build        # Production build
+
+## Architecture
+- Express REST API, Node 20
+- PostgreSQL via Prisma ORM
+- All handlers live in src/handlers/
+- Shared types in src/types/
+
+## Conventions
+- Use zod for request validation in every handler
+- Return shape is always { data, error }
+- Never throw; always return structured errors
+- Error codes: E_VALIDATION, E_NOTFOUND, E_SERVER
+- Logs go to logger module, never console
+- All async code uses async/await, never .then()
+- Strict TypeScript: no unused imports, ever
+That's ~20 lines. It gives Claude everything it needs to work productively in this codebase without constant clarification.
+CLAUDE.local.md for personal overrides
+Sometimes you have a preference that's specific to you, not the whole team. Maybe you prefer a different test runner, or you want Claude to always open files using a specific pattern.
+Create CLAUDE.local.md in your project root. Claude reads it alongside the main CLAUDE.md, and it's automatically gitignored so your personal tweaks never land in the repo.
+
+
+The rules/ folder: modular instructions that scale
+CLAUDE.md works great for a single project. But once your team grows, you end up with a 300-line CLAUDE.md that nobody maintains and everyone ignores.
+The rules/ folder solves that.
+Every markdown file inside .claude/rules/ gets loaded alongside your CLAUDE.md automatically. Instead of one giant file, you split instructions by concern:
+plaintext
+.claude/rules/
+├── code-quality.md
+├── testing.md
+├── database-migrations.md
+├── git-workflow.md
+└── dependencies.md
+Now Bob only edits testing.md when testing practices change. Alice only edits database-migrations.md when the schema workflow shifts. Nobody steps on each other's toes or gets merge conflicts in a massive CLAUDE.md.
+The real power comes from path-scoped rules. Add a YAML frontmatter block to a rule file and it only activates when Claude is working with matching files:
+markdown
+---
+paths:
+  - "src/api/**/*.ts"
+  - "src/handlers/**/*.ts"
+---
+# API Design Rules
+
+- All handlers return { data, error } shape
+- Use zod for request body validation
+- Never expose internal error details to clients
+Claude won't load this file when it's editing a React component. It only loads when it's working inside src/api/ or src/handlers/. Rules without a paths field load unconditionally, every session.
+This is the right pattern once your CLAUDE.md starts feeling crowded.
+The commands/ folder: your custom slash commands
+Out of the box, Claude Code has built-in slash commands like /help and /compact. The commands/ folder lets you add your own.
+Every markdown file you drop into .claude/commands/ becomes a slash command.
+A file named review.md becomes /project:review. A file named fix-issue.md becomes /project:fix-issue. The file path becomes the command name.
+Here's what a command looks like:
+markdown
+---
+description: Review the current branch diff for issues before merging
+---
+## Changes to Review
+
+!`git diff --name-only main...HEAD`
+
+## Detailed Diff
+
+!`git diff main...HEAD`
+
+Review the above changes for:
+1. Code quality issues
+2. Security vulnerabilities
+3. Missing test coverage
+4. Performance concerns
+
+Give specific, actionable feedback per file.
+Now run /project:review in Claude Code and it automatically injects the real git diff into the prompt before Claude sees it. The ! backtick syntax runs shell commands and embeds the output. That's what makes these commands genuinely useful instead of just saved text.
+Passing arguments to commands
+Use $ARGUMENTS to pass text after the command name:
+markdown
+---
+description: Investigate and fix a GitHub issue
+argument-hint: [issue-number]
+---
+Look at issue #$ARGUMENTS in this repo.
+
+!`gh issue view $ARGUMENTS`
+
+Understand the bug, trace it to the root cause, fix it, and write a test that would have caught it.
+Running /project:fix-issue 42 will pass 42 as $ARGUMENTS. That gets plugged into both the text and the shell command.
+Global commands
+Commands you put in .claude/commands/ are project-specific and show up as /project:command-name.
+If you want a command to work in all your projects, put it in ~/.claude/commands/. Those show up as /user:command-name instead.
+A useful personal command: a daily standup helper, a command for generating commit messages following your convention, or a quick security scan.
+The skills/ folder: reusable workflows on demand
+You now know how commands work. Skills look similar on the surface, but the trigger is fundamentally different. Here's the distinction before we go any further:
+
+
+Skills are workflows that Claude can invoke on its own, without you typing a slash command, when the task matches the skill's description. Commands wait for you. Skills watch the conversation and act when the moment is right.
+Each skill lives in its own subdirectory with a SKILL.md file:
+markdown
+.claude/skills/
+├── security-review/
+│   ├── SKILL.md
+│   └── DETAILED_GUIDE.md
+└── deploy/
+    ├── SKILL.md
+    └── templates/
+        └── release-notes.md
+The SKILL.md uses YAML frontmatter to describe what the skill does and when it should trigger:
+markdown
+---
+name: security-review
+description: Analyze codebase for security vulnerabilities
+triggers: ["security", "vulnerability", "audit"]
+allowed-tools: Read, Grep, Glob
+---
+Analyze the codebase for security vulnerabilities:
+
+1. SQL injection and XSS risks
+2. Exposed credentials or secrets
+3. Insecure configurations
+4. Authentication and authorization gaps
+
+Report findings with severity ratings and specific remediation steps.
+Reference @DETAILED_GUIDE.md for our security standards.
+When you say "review this PR for security issues," Claude reads the description, recognizes it matches, and invokes the skill automatically. You can also call it explicitly with /security-review.
+The key difference from commands: skills can bundle supporting files alongside them. The @DETAILED_GUIDE.md reference above pulls in a detailed document that lives right next to SKILL.md. Commands are single files. Skills are packages.
+Personal skills go in ~/.claude/skills/ and are available across all your projects.
+The agents/ folder: specialized subagent personas
+When a task is complex enough to benefit from a dedicated specialist, use an agent.
+An agent is a specialized Claude instance spawned for a specific task. It has its own system prompt, custom instructions, and tool restrictions. A code reviewer agent gets Read, Grep, Glob. A deployment agent gets Bash and Write, but not Read.
+Your main session stays clean. You don't see thousands of tokens of intermediate work. The agent does its job, compresses findings, and reports back.
+Agents live in .claude/agents/:
+plaintext
+.claude/agents/
+├── code-reviewer.md
+└── security-auditor.md
+Here's what a code-reviewer.md looks like:
+markdown
+---
+name: code-reviewer
+description: Expert code reviewer. Use PROACTIVELY when reviewing PRs,
+  checking for bugs, or validating implementations before merging.
+model: sonnet
+tools: Read, Grep, Glob
+---
+You are a senior code reviewer with a focus on correctness and maintainability.
+
+When reviewing code:
+- Flag bugs, not just style issues
+- Suggest specific fixes, not vague improvements
+- Check for edge cases and error handling gaps
+- Note performance concerns only when they matter at scale
+When Claude needs a code review done, it spawns this agent in its own isolated context window. The agent does its work, compresses the findings, and reports back. Your main session doesn't get cluttered with thousands of tokens of intermediate exploration.
+The tools field restricts what the agent can do. A security auditor only needs Read, Grep, and Glob. It has no business writing files. That restriction keeps your session safe from accidental work that actually needs them.
+Personal agents go in ~/.claude/agents/ and are available across all projects.
+
+
+settings.json: permissions and project config
+The settings.json file inside .claude/ controls what Claude is and isn't allowed to do. It's where you define which tools Claude can run, which files it can read, and whether it needs to ask before running certain commands.
+The complete file looks like this:
+json
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Read",
+      "Write",
+      "Edit"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(curl *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
+Here's what each part does.
+The $schema line enables autocomplete and inline validation in VS Code or Cursor. Always include it.
+The allow list contains commands that run without Claude asking for permission. Bash(npm run *) means any npm run command is allowed. Read means all file reads are fine. Write means creating files is fine.
+The deny list contains commands that are blocked entirely, no matter what. A sensible deny list blocks:
+• Destructive shell commands like rm -rf
+• Direct network commands like curl
+• Sensitive files like .env and anything in secrets/
+If something isn't in either list, Claude asks before proceeding. That middle ground is intentional. It gives you a safety net without having to anticipate every possible command upfront.
+settings.local.json for personal overrides
+Same idea as CLAUDE.local.md. Create .claude/settings.local.json for permission changes you don't want committed. It's auto-gitignored.
+The global ~/.claude/ folder
+You don't interact with this folder often, but it's useful to know what's in it.
+~/.claude/CLAUDE.md loads into every Claude Code session, across all your projects. Good place for your personal coding principles, preferred style, or anything you want Claude to remember regardless of which repo you're in.
+~/.claude/projects/ stores session history, context state, and auto-memory for every project you've ever worked on with Claude. You can browse and edit them with /memory.
+~/.claude/commands/ and ~/.claude/skills/ hold personal commands and skills available across all projects.
+You generally don't need to manually manage these. But knowing they exist is handy when Claude seems to "remember" something you never told it, or when you want to wipe a project's auto-memory and start fresh.
+The full picture
+Here's how everything comes together:
+plaintext
+your-project/
+├── CLAUDE.md                  # Team instructions (committed)
+├── CLAUDE.local.md            # Your personal overrides (gitignored)
+│
+└── .claude/
+    ├── settings.json          # Permissions + config (committed)
+    ├── settings.local.json    # Personal permission overrides (gitignored)
+    │
+    ├── commands/              # Custom slash commands
+    │   ├── review.md          # → /project:review
+    │   ├── fix-issue.md       # → /project:fix-issue
+    │   └── deploy.md          # → /project:deploy
+    │
+    ├── rules/                 # Modular instructions, path-scoped
+    │   ├── code-quality.md
+    │   ├── testing.md
+    │   └── database.md
+    │
+    ├── skills/                # Reusable workflows
+    │   ├── security-review/
+    │   │   └── SKILL.md
+    │   └── deploy/
+    │       └── SKILL.md
+    │
+    └── agents/                # Specialized subagent personas
+        ├── code-reviewer.md
+        └── security-auditor.md
+
+~/.claude/
+├── CLAUDE.md                  # Your global instructions
+├── settings.json              # Your global settings
+├── commands/                  # Your personal commands (all projects)
+├── skills/                    # Your personal skills (all projects)
+├── agents/                    # Your personal agents (all projects)
+└── projects/                  # Session history + auto-memory
+A practical setup to get started
+If you're starting from scratch, here's a progression that works well.
+Step 1. Run /init inside Claude Code. It generates a starter CLAUDE.md by reading your project. Edit it down to the essentials.
+Step 2. Add .claude/settings.json with allow/deny rules appropriate for your stack. At minimum, allow your run commands and deny .env reading.
+Step 3. Once you've run a few sessions and the CLAUDE.md feels cluttered, pull instructions into .claude/rules/ files. Scope them by path where it makes sense.
+Step 4. Create a .claude/commands/ folder with 2-3 custom commands you run repeatedly. Your review command, your quick deployment check, your issue investigator.
+Step 5. Once those are solid, add one or two skills to .claude/skills/. Something like "security review" or "test coverage check" that Claude can trigger on its own when appropriate.
+Step 6. Add a ~/.claude/CLAUDE.md with your personal preferences. This might be something like "always write types before implementations" or "prefer functional patterns over class-based."
+That's genuinely all you need for 95% of projects. Skills and agents come in when you have recurring complex workflows worth packaging up.
+The key insight
+The .claude folder is really a protocol for telling Claude who you are, what your project does, and what rules it should follow. The more clearly you define that, the less time you spend correcting Claude and the more time it spends doing useful work.
+CLAUDE.md is your highest-leverage file. Get that right first. Everything else is optimization.
+Start small, refine as you go, and treat it like any other piece of infrastructure in your project: something that pays dividends every day once it's set up properly.
+

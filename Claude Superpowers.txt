@@ -1,0 +1,32 @@
+A developer on GitHub just built a full development methodology for AI coding agents and it has 40.9K stars on GitHub.
+
+It's called Superpowers, and it completely changes how your AI agent writes code.
+
+Right now, most people fire up Claude Code or Codex and just… let it go. The agent guesses what you want, writes code before understanding the problem, skips tests, and produces spaghetti you have to babysit.
+
+Superpowers fixes all of that.
+
+Here's what happens when you install it:
+
+→ Before writing a single line, the agent stops and brainstorms with you. It asks what you're actually trying to build, refines the spec through questions, and shows it to you in chunks short enough to read.
+
+→ Once you approve the design, it creates an implementation plan so detailed that "an enthusiastic junior engineer with poor taste and no judgement" could follow it.
+
+→ Then it launches subagent-driven development. Fresh subagents per task. Two-stage code review after each one (spec compliance, then implementation quality).
+
+→ Every single file gets unit tests written BEFORE implementation. Not after. Every file.
+
+→ When it encounters an unknown third-party library, it auto-researches the source before using it.
+
+→ Every change gets test coverage analysis and vulnerability scanning.
+
+→ If anything breaks, it traces the break, isolates the issue, and explains the fix in human-readable terms.
+
+The result: working code that actually matches your spec, passes tests, and doesn't require 10 rounds of babysitting. It takes longer upfront but you end up with something production-ready instead of something you'll rewrite in 6 months.
+
+Github repo: [github.com/devtools-co/superpowers](https://github.com/devtools-co/superpowers)
+Stars: 40.9K
+License: MIT
+Language: TypeScript
+
+This is the direction AI coding is heading.

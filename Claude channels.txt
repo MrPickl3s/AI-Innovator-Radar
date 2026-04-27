@@ -1,0 +1,130 @@
+Skip to main content
+Search...
+
+
+
+Navigation
+Automation
+Push events into a running session with channels
+Automation
+Push events into a running session with channels
+Use channels to push messages, alerts, and webhooks into your Claude Code session from an MCP server. Forward CI results, chat messages, and monitoring events so Claude can react while you're away.
+
+
+Copy page
+
+Channels are in research preview and require Claude Code v2.1.80 or later. They require claude.ai login. Console and API key authentication is not supported. Team and Enterprise organizations must explicitly enable them.
+A channel is an MCP server that pushes events into your running Claude Code session, so Claude can react to things that happen while you're not at the terminal. Channels can be two-way: Claude reads the event and replies back through the same channel, like a chat bridge. Events only arrive while the session is open, so for an always-on setup you run Claude in a background process or persistent terminal.
+
+Supported channels: Telegram and Discord setup
+Install and run a channel with fakechat, a localhost demo
+Who can push messages: sender allowlists and how you pair
+Enable channels for your organization on Team and Enterprise
+How channels compare to web sessions, Slack, MCP, and Remote Control
+To build your own channel, see the Channels reference.
+
+Supported channels
+Each supported channel is a plugin that requires Bun. For a hands-on demo of the plugin flow before connecting a real platform, try the fakechat quickstart.
+Telegram
+Discord
+View the full Telegram plugin source.
+1
+Create a Telegram bot
+
+Open BotFather in Telegram and send /newbot. Give it a name and handle. BotFather hands you a token.
+2
+Install the plugin
+
+Start a Claude Code session and run the install command:
+/plugin install telegram@claude-plugins-official
+If you see an error saying the plugin is not found in any marketplace, your marketplace is either missing or outdated. Run /plugin marketplace update claude-plugins-official to refresh it, or /plugin marketplace add anthropics/claude-plugins-official if you haven't added it before. Then retry the install.
+After installing, run /reload-plugins to activate the plugin's configure command.
+3
+Configure your token
+
+Run the configure command with the token from BotFather:
+/telegram:configure <token>
+This saves it to ~/.claude/channels/telegram/.env. You can also set TELEGRAM_BOT_TOKEN in your shell environment before launching Claude Code.
+4
+Restart with channels enabled
+
+Exit Claude Code and restart with the channel flag. This starts the Telegram plugin, which begins polling for messages from your bot:
+claude --channels plugin:telegram@claude-plugins-official
+5
+Pair your account
+
+Open Telegram and send any message to your bot. The bot replies with a pairing code.
+If your bot doesn't respond, make sure Claude Code is running with the --channels flag and check that TELEGRAM_BOT_TOKEN is set correctly.
+In your Claude Code session, you'll see a pairing code prompt. Type the pairing code from your bot and press Enter.
+Once paired, any message you send to the Telegram bot arrives in your session as a <channel source="telegram"> event. Claude reads it and replies using the reply tool:
+/telegram:reply Your response here.
+The reply shows up instantly in Telegram.
+6
+Control who can send messages
+
+By default, anyone who knows your bot's handle can send it messages. To restrict access, run:
+/telegram:access policy allowlist
+You can also build your own channel for systems that don't have a plugin yet.
+
+Quickstart
+Fakechat is an officially supported demo channel that runs a chat UI on localhost, with nothing to authenticate and no external service to configure.
+Once you install and enable fakechat, you can type in the browser and the message arrives in your Claude Code session. Claude replies, and the reply shows up back in the browser. After you've tested the fakechat interface, try out Telegram or Discord.
+To try the fakechat demo, you'll need:
+Claude Code installed and authenticated with a claude.ai account
+Bun installed. The pre-built channel plugins are Bun scripts. Check with bun --version; if that fails, install Bun.
+Team/Enterprise users: your organization admin must enable channels in managed settings
+1
+Install the fakechat channel plugin
+
+Start a Claude Code session and run the install command:
+/plugin install fakechat@claude-plugins-official
+If you see an error saying the plugin is not found in any marketplace, your marketplace is either missing or outdated. Run /plugin marketplace update claude-plugins-official to refresh it, or /plugin marketplace add anthropics/claude-plugins-official if you haven't added it before. Then retry the install.
+2
+Restart with the channel enabled
+
+Exit Claude Code, then restart with --channels and pass the fakechat plugin you installed:
+claude --channels plugin:fakechat@claude-plugins-official
+The fakechat server starts automatically.
+You can pass several plugins to --channels, space-separated.
+3
+Push a message in
+
+Open the fakechat UI at http://localhost:8787 and type a message:
+hey, what's in my working directory?
+The message arrives in your Claude Code session as a <channel source="fakechat"> event. Claude reads it, does the work, and calls fakechat's reply tool. The answer shows up in the chat UI.
+If Claude hits a permission prompt while you're away from the terminal, the session pauses until you respond. Channel servers that declare the permission relay capability can forward these prompts to you so you can approve or deny remotely. For unattended use, --dangerously-skip-permissions bypasses this, but treat that flag with caution.
+
+Who can send messages: allowlists
+Channels use a sender allowlist to gate who can push events into your session.
+Telegram and Discord bootstrap the list by pairing:
+Find your bot in Telegram or Discord and send it any message
+The bot replies with a pairing code
+In your Claude Code session, approve the code when prompted
+Your sender ID is added to the allowlist
+On top of that, you control which servers are enabled each session with --channels, and on Team and Enterprise plans your organization controls availability with channelsEnabled.
+Being in .mcp.json isn't enough to push messages: a server also has to be named in --channels.
+The allowlist also gates permission relay if the channel declares it. Anyone who can reply through the channel can approve or deny tool use in your session, so only allowlist senders you trust with that authority.
+
+Enterprise controls
+Channels are controlled by the channelsEnabled setting in managed settings.
+Plan type	Default behavior
+Pro / Max, no organization	Channels available; users opt in per session with --channels
+Team / Enterprise	Channels disabled by default; org admin must enable in managed settings
+Once enabled, users in your organization can use --channels to opt channel servers into individual sessions. If the setting is disabled or unset, the MCP server still connects and its tools work, but channel messages won't arrive. A startup warning tells the user to have an admin enable the setting.
+
+Research preview
+Channels are a research preview feature. Availability is rolling out gradually, and the --channels flag syntax and protocol contract may change based on feedback.
+During the preview, --channels only accepts plugins from an Anthropic-maintained allowlist. The channel plugins in claude-plugins-official are the approved set. If you pass something that isn't, Claude Code starts normally but the channel doesn't register, and the startup notice tells you why.
+To test a channel you're building, use --dangerously-load-development-channels. See Test during the research preview for information about testing custom channels that you build.
+Report issues and feedback on the Channels topic in the Claude Code Discussions.
+
+How channels compare to other Claude tools
+What it does	Good for
+Claude Code on the web	Runs tasks in a fresh cloud sandbox, cloned from GitHub	Delegating self-contained async work you check on later
+Claude in Slack	Spawns a web session from an @Claude mention in a channel or thread	Starting tasks directly from team conversation context
+Standard MCP server	Claude queries it during a task; nothing is pushed to the session	Giving Claude on-demand access to read or query a system
+Remote Control	You drive your local session from claude.ai or the Claude mobile app	Steering an in-progress session while away from your desk
+Channels fill the gap in that list by pushing events from non-Claude sources into your already-running local session.
+Chat bridge: ask Claude something from your phone via Telegram or Discord, and the answer comes back in the same chat while the work runs on your machine against your real files.
+Webhook receiver: a webhook from CI, your error tracker, a deploy pipeline, or other external service arrives where Claude can react to it immediately, without you refreshing a dashboard.
+If you're away from your desk, the webhook can (with permission relay) ask you to approve a deploy. If a critical alert arrives, Claude can start diagnostics on your codebase automatically.
