@@ -1,0 +1,11 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# If you add any API keys or secrets to workflow files, exclude them
+*.env
+secrets.md
