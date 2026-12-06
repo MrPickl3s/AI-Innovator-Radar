@@ -13,7 +13,7 @@ This is the Radar's institutional memory. Every Drop session is logged here so t
 
 ## Drop Session — April 5, 2026 — AI Dev Tools / Claude Code / Competitors
 
-**Batch source:** Perplexity — daily AI dev tools scan
+**Batch source:** Grok Bot scout — daily AI dev tools scan
 **Findings evaluated:** 4 · **Duplicates filtered:** 1 (LiteLLM — already logged April 3) · **Noise filtered:** 2
 
 ### Castmagic — Bulk Processing Feature (10 episodes at once)
@@ -34,7 +34,7 @@ This is the Radar's institutional memory. Every Drop session is logged here so t
 
 ## Drop Session — April 3, 2026 — AI Dev Tools / LiteLLM / OpenAI
 
-**Batch source:** Perplexity — daily AI dev tools scan
+**Batch source:** Grok Bot scout — daily AI dev tools scan
 **Findings evaluated:** 5 · **Duplicates filtered:** 0 · **Noise filtered:** 2
 
 ### LiteLLM v1.x — Open Source LLM Proxy with Provider Routing
@@ -61,7 +61,7 @@ This is the Radar's institutional memory. Every Drop session is logged here so t
 
 ## Drop Session — April 1, 2026 — AI Dev Tools / Whisper / ESP ecosystem
 
-**Batch source:** Perplexity — daily AI dev tools scan
+**Batch source:** Grok Bot scout — daily AI dev tools scan
 **Findings evaluated:** 4 · **Duplicates filtered:** 0 · **Noise filtered:** 1
 
 ### OpenAI Whisper v3 Turbo — Faster, Cheaper Transcription
