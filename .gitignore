@@ -9,3 +9,8 @@ Thumbs.db
 # If you add any API keys or secrets to workflow files, exclude them
 *.env
 secrets.md
+
+# Live working state stays private (see README)
+seen.json
+WATCHLIST.md
+Radar Inbox/
