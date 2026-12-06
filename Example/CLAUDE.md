@@ -13,7 +13,7 @@
 
 This workspace is organized around the **AI Innovation Radar** — a structured system for filtering AI innovations and mapping them to active projects. It operates in five modes triggered by natural language:
 
-- **Drop** — paste a Perplexity batch for evaluation
+- **Drop** — evaluate what the Grok Bot scout left in the Radar Inbox, or a pasted batch
 - **Survey [project]** — landscape scan before a new build phase
 - **Briefing on [project]** — deep innovation intelligence for one project
 - **Working on [project] today** — focus mode for a working session
@@ -42,6 +42,7 @@ The full operating system skill file is at `.claude/skills/ai-innovation-radar/S
 - **Drop session log (master):** `Projects/AI Innovation Radar/OUTCOMES.md`
 - **Priority action queue:** `Projects/AI Innovation Radar/PRIORITY_QUEUE.md`
 - **Macro trend log:** `Projects/AI Innovation Radar/HORIZON_log.md`
+- **Radar Inbox (from the Grok Bot scout):** Google Drive folder `Radar Inbox`
 
 ---
 
