@@ -13,11 +13,11 @@ This is the Radar's institutional memory. Every Drop session is logged here so t
 
 ## Drop Session — [Date] — [Topic]
 
-**Batch source:** [Perplexity / manual paste / article]
+**Batch source:** [Grok Bot scout / manual paste / article]
 **Findings evaluated:** [count] · **Duplicates filtered:** [count] · **Noise filtered:** [count]
 
 ### [Finding Name]
-- **Verdict:** [Keep building / Integrate when convenient / Pause and adopt / Foundational shift]
+- **Verdict:** [Keep building / Integrate when convenient / Pause and adopt / Foundational shift / THREAT]
 - **Projects:** [which projects it was mapped to]
 - **Rationale:** [brief honest rationale — why this verdict, why these projects]
 - **Action taken:** [logged to STATUS / monitoring / adopted / dismissed]

@@ -1,4 +1,6 @@
-# WORKFLOW: Perplexity Scout Prompts
+# WORKFLOW: Perplexity Scout Prompts (RETIRED)
+> **Retired December 2026.** The scout layer now runs on a Grok Bot with its own scheduled searches. See `GROK_BOT_SETUP_template.md`. This file is kept for reference only.
+>
 > AI Innovation Radar — Intelligence Layer
 > Last Updated: [Date]
 > Review quarterly. Update when active projects change.
